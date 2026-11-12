@@ -332,6 +332,8 @@ export class CompanyController {
 
       res.setHeader('Content-Type', contentType);
       res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+      // Same URL after a re-upload, so never let the browser reuse an old copy.
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.send(buffer);
     } catch (error) {
       next(error);

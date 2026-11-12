@@ -104,6 +104,21 @@ class AuthService {
     return unwrapResponse(res.data);
   }
 
+  /** Platform admin picture; applicants and company members use their own endpoints. */
+  async updateProfilePicture(file: File): Promise<{ profile_picture: string; url: string }> {
+    const form = new FormData();
+    form.append("picture", file);
+    const res = await apiClient.upload<ApiResponse<{ profile_picture: string; url: string }>>(
+      "/auth/profile-picture",
+      form,
+    );
+    return unwrapResponse(res.data);
+  }
+
+  getProfilePictureUrl(userId: string): string {
+    return `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api"}/auth/profile-picture/${userId}`;
+  }
+
   async getAccountInfo(): Promise<AccountInfo> {
     const res = await apiClient.get<ApiResponse<AccountInfo>>("/auth/info");
     return unwrapResponse(res.data);

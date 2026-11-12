@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/sidebar';
 import { NavUser } from '@/components/company/dashboard/layout/nav-user';
 import { useAuthStore } from '@/stores/auth.store';
+import { getUserAvatarUrl } from '@/lib/avatar';
 import NavMain from '@/components/company/dashboard/layout/nav-main';
 import {
   LayoutDashboard,
@@ -89,7 +90,7 @@ export function AdminSidebar() {
           user={{
             name: user ? `${user.first_name} ${user.last_name}` : '',
             email: user?.email ?? '',
-            avatar: user?.profile_picture_url ?? '',
+            avatar: getUserAvatarUrl(user) ?? '',
             role: user?.role ?? '',
           }}
         />

@@ -1,4 +1,7 @@
 import { Router } from 'express';
+import multer from 'multer';
+import { requireAdmin } from '@/middlewares/role.middleware';
+import { limitActivity } from '@/middlewares/activityLimit.middleware';
 import { authController } from '@/controllers/auth.controller';
 import { validate } from '@/middlewares/validation.middleware';
 import { authenticate, authenticateTempToken } from '@/middlewares/auth.middleware';
@@ -67,6 +70,29 @@ router.patch(
   validate(updateAccountInfoSchema),
   authController.updateAccountInfo.bind(authController)
 );
+
+const uploadImage = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
+  fileFilter: (_req, file, cb) => {
+    if (!['image/jpeg', 'image/png'].includes(file.mimetype)) {
+      cb(new Error('Only JPEG and PNG images are allowed'));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+// Platform admin profile picture. Applicants and company members have their own endpoints.
+router.patch(
+  '/profile-picture',
+  authenticate,
+  requireAdmin,
+  limitActivity('UPLOAD'),
+  uploadImage.single('picture'),
+  authController.updateProfilePicture.bind(authController)
+);
+router.get('/profile-picture/:userId', authController.getProfilePicture.bind(authController));
 
 router.patch('/settings/otp', authenticate, authController.updateOtpSetting.bind(authController));
 

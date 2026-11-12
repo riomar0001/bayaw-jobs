@@ -5,6 +5,7 @@ import { applicantRepository } from '@/repositories/applicant.repository';
 import { companyRepository } from '@/repositories/company.repository';
 import { authCodeRepository } from '@/repositories/authCode.repository';
 import { emailService } from '@/services/email.service';
+import { storageService } from '@/services/storage.service';
 import { hashPassword, verifyPassword, verifyHashedRefreshToken } from '@/utils/tokenHashing.util';
 import {
   generateAccessToken,
@@ -608,6 +609,26 @@ export class AuthService {
 
   async getLoginHistory(userId: string, page: number, limit: number) {
     return userRepository.findLoginHistory(userId, page, limit);
+  }
+
+  async updateProfilePicture(userId: string, file: { buffer: Buffer; originalname: string }) {
+    const user = await userRepository.findById(userId);
+    if (!user) throw new NotFoundError('User');
+
+    const fileName = await storageService.uploadUserProfilePicture(file.buffer, userId, file.originalname);
+    // A different extension means a different key; remove the old file so it isn't orphaned.
+    if (user.profile_picture && user.profile_picture !== fileName) {
+      await storageService.deleteProfilePicture(user.profile_picture);
+    }
+    await userRepository.update(userId, { profile_picture: fileName });
+    return { profile_picture: fileName, url: `${process.env.APP_URL}/api/auth/profile-picture/${userId}` };
+  }
+
+  async getProfilePicture(userId: string) {
+    const user = await userRepository.findById(userId);
+    if (!user?.profile_picture) throw new NotFoundError('Profile picture');
+    const { buffer, contentType } = await storageService.downloadProfilePicture(user.profile_picture);
+    return { buffer, contentType, filename: user.profile_picture };
   }
 
   async getAccountInfo(userId: string) {

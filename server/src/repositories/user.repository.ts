@@ -13,6 +13,7 @@ export interface UpdateUserData {
   password?: string;
   first_name?: string;
   last_name?: string;
+  profile_picture?: string | null;
   role?: string;
   status?: user_status;
   email_verified?: boolean;

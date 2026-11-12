@@ -2,8 +2,44 @@ import { Request, Response, NextFunction } from 'express';
 import { authService } from '@/services/auth.service';
 import { successResponse, createdResponse } from '@/utils/apiResponse.util';
 import { Config } from '@/constants/config.constant';
+import { ErrorMessages } from '@/constants/errorMessages.constant';
+import { AuthenticationError, BadRequestError } from '@/utils/errors.util';
+import { validateImageContent } from '@/middlewares/fileUpload.middleware';
 
 export class AuthController {
+  async updateProfilePicture(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.user?.user_id;
+      if (!userId) throw new AuthenticationError(ErrorMessages.AUTH.TOKEN_REQUIRED);
+      if (!req.file) throw new BadRequestError('Image file is required');
+      // Check the bytes, not just the declared type: only real PNG/JPEG files get stored.
+      if (!validateImageContent(req.file.buffer).isValid) {
+        throw new BadRequestError('File must be a PNG or JPEG image');
+      }
+
+      const result = await authService.updateProfilePicture(userId, req.file);
+      successResponse(res, result, 'Profile picture updated successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getProfilePicture(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.params.userId;
+      if (typeof userId !== 'string' || userId.length === 0) throw new BadRequestError('User ID is required');
+
+      const { buffer, contentType, filename } = await authService.getProfilePicture(userId);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+      // Same URL after a re-upload, so never let the browser reuse an old copy.
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.send(buffer);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async register(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { user, verificationToken } = await authService.register(req.body);

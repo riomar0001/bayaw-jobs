@@ -79,6 +79,13 @@ export class StorageService {
     return filename;
   }
 
+  async uploadUserProfilePicture(buffer: Buffer, userId: string, originalFilename: string): Promise<string> {
+    const extension = extensionOf(originalFilename);
+    const filename = `user_${userId}.${extension}`;
+    await put(PROFILE_PICTURE_PREFIX + filename, buffer, `image/${extension}`);
+    return filename;
+  }
+
   // ─── Resume ─────────────────────────────────────────────────────────────────
 
   async uploadResume(buffer: Buffer, userId: string): Promise<string> {

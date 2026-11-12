@@ -31,6 +31,9 @@ model user {
   locked_until          DateTime?
   otp_enabled           Boolean   @default(true)
 
+  // Platform admins only; applicants and company members store pictures on their own tables.
+  profile_picture String?
+
   // Ban
   ban_reason     String?
   ban_expires_at DateTime?
