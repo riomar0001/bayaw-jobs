@@ -19,6 +19,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CompanyUser } from '@/types/user';
 import { Loader2, Upload } from 'lucide-react';
 import { authService, businessService } from '@/api';
+import { useAuthStore } from '@/stores/auth.store';
+import { withAvatarVersion } from '@/lib/avatar';
 import { toast } from 'sonner';
 
 const profileFormSchema = z.object({
@@ -73,9 +75,11 @@ export function ProfileForm({ user, onSuccess }: ProfileFormProps) {
     setIsUploading(true);
     try {
       const result = await businessService.updateAdminProfilePicture(file);
-      // Construct full URL from relative path
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5090';
-      setPreview(`${baseUrl}${result.url}`);
+      // result.url is already absolute; prefixing the API base again produced a broken URL.
+      const pictureUrl = withAvatarVersion(result.url);
+      setPreview(pictureUrl);
+      // Sidebar and navbar avatars read this, so they show the new photo immediately.
+      useAuthStore.getState().updateUser({ profile_picture_url: pictureUrl });
       toast.success('Profile picture updated successfully');
       if (onSuccess) {
         await onSuccess();

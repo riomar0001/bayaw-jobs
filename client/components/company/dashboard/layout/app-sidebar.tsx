@@ -4,6 +4,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/compone
 
 import { NavUser } from '@/components/company/dashboard/layout/nav-user';
 import { useAuthStore } from '@/stores/auth.store';
+import { getUserAvatarUrl } from '@/lib/avatar';
 import NavMain from './nav-main';
 import { LayoutDashboard, Briefcase, Users, Building2, Settings } from 'lucide-react';
 
@@ -68,7 +69,7 @@ export function AppSidebar() {
           user={{
             name: user ? `${user.first_name} ${user.last_name}` : '',
             email: user?.email ?? '',
-            avatar: user?.profile_picture_url ?? '',
+            avatar: getUserAvatarUrl(user) ?? '',
             role: user?.role ?? '',
           }}
         />

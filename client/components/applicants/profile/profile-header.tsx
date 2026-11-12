@@ -6,6 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Mail, Phone, Camera, Loader2 } from "lucide-react";
 import type { CareerStatus } from "@/api/types";
 import { applicantService } from "@/api/services/applicant.service";
+import { useAuthStore } from "@/stores/auth.store";
+import { withAvatarVersion } from "@/lib/avatar";
 import { toast } from "sonner";
 
 interface ProfileHeaderProps {
@@ -109,6 +111,13 @@ export function ProfileHeader({
                   const res = await applicantService.updateProfilePicture(file);
                   toast.success("Profile picture updated successfully");
                   onProfilePictureUpdate?.(res.url);
+                  // Navbar avatars read this, so they show the new photo immediately.
+                  const profileId = useAuthStore.getState().user?.applicant_profile_id;
+                  if (profileId) {
+                    useAuthStore.getState().updateUser({
+                      profile_picture_url: withAvatarVersion(applicantService.getProfilePictureUrl(profileId)),
+                    });
+                  }
                 } catch (error) {
                   toast.error(
                     error instanceof Error

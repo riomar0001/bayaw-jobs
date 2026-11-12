@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/stores/auth.store";
-import { applicantService } from "@/api/services/applicant.service";
+import { getUserAvatarUrl } from "@/lib/avatar";
 
 export function Navbar() {
   const router = useRouter();
@@ -43,9 +43,7 @@ export function Navbar() {
     ? `${user.first_name[0] ?? ""}${user.last_name[0] ?? ""}`.toUpperCase()
     : "?";
   const userName = user ? `${user.first_name} ${user.last_name}` : "";
-  const profilePictureUrl = user?.applicant_profile_id
-    ? applicantService.getProfilePictureUrl(user.applicant_profile_id)
-    : user?.profile_picture_url;
+  const profilePictureUrl = getUserAvatarUrl(user);
 
   const isActivePath = (path: string) => {
     if (path === "/") return pathname === "/";
