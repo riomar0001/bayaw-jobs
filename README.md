@@ -76,6 +76,19 @@ npm install
 NEXT_PUBLIC_API_URL=http://localhost:8787/api npm run dev
 ```
 
+## Vulnerable test lab (Docker)
+
+For local security testing only. Never deploy it or expose it to a network.
+
+```bash
+docker compose -f docker-compose.vuln.yml up --build
+```
+
+- Frontend: http://localhost:3000, API: http://localhost:8787/api (both bound to 127.0.0.1)
+- Runs both Workers under `wrangler dev`, which emulates D1, R2, Queues and rate limiters, with seeded demo data.
+- Deliberately weak: `NODE_ENV=development` (OTP codes, verification tokens and raw error messages in responses, no `Secure` cookie flag) and the JWT secrets are all `secret`.
+- Reset the data: `docker compose -f docker-compose.vuln.yml up --force-recreate`
+
 ## Deploying
 
 ### API

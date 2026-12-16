@@ -1,0 +1,9 @@
+node_modules
+.wrangler
+.next
+.open-next
+logs
+.dev.vars
+.env*
+*.tsbuildinfo
+src/generated

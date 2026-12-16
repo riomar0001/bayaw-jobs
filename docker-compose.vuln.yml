@@ -1,0 +1,18 @@
+# LAB ONLY: deliberately insecure build of Bayaw Jobs for local security testing.
+# Ports bind to 127.0.0.1 so the target is not reachable from your network.
+# Start:  docker compose -f docker-compose.vuln.yml up --build
+# Reset:  docker compose -f docker-compose.vuln.yml up --force-recreate
+name: bayaw-jobs-vuln
+
+services:
+  api:
+    build: ./server
+    ports:
+      - "127.0.0.1:8787:8787"
+
+  web:
+    build: ./client
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3000:3000"
