@@ -18,14 +18,16 @@ RUN npm run db:generate \
 EXPOSE 8787
 # Intentionally weak: development mode leaks OTP codes, verification tokens and error
 # messages in responses; cookies lose the Secure flag; JWT secrets are public and guessable.
-CMD ["npx", "wrangler", "dev", "--ip", "0.0.0.0", "--port", "8787", \
-     "--var", "NODE_ENV:development", \
-     "--var", "DEBUG:true", \
-     "--var", "LOG_LEVEL:debug", \
-     "--var", "DEMO_MODE:true", \
-     "--var", "APP_URL:http://localhost:8787", \
-     "--var", "FRONTEND_URL:http://localhost:3000", \
-     "--var", "CORS_ORIGIN:http://localhost:3000", \
-     "--var", "JWT_ACCESS_TOKEN_SECRET:secret", \
-     "--var", "JWT_REFRESH_TOKEN_SECRET:secret", \
-     "--var", "JWT_VERIFICATION_SECRET:secret"]
+# LAB_HOST is the address testers browse to; the API trusts http://$LAB_HOST:3000 as its only CORS origin.
+ENV LAB_HOST=localhost
+CMD exec npx wrangler dev --ip 0.0.0.0 --port 8787 \
+    --var NODE_ENV:development \
+    --var DEBUG:true \
+    --var LOG_LEVEL:debug \
+    --var DEMO_MODE:true \
+    --var "APP_URL:http://${LAB_HOST}:8787" \
+    --var "FRONTEND_URL:http://${LAB_HOST}:3000" \
+    --var "CORS_ORIGIN:http://${LAB_HOST}:3000" \
+    --var JWT_ACCESS_TOKEN_SECRET:secret \
+    --var JWT_REFRESH_TOKEN_SECRET:secret \
+    --var JWT_VERIFICATION_SECRET:secret

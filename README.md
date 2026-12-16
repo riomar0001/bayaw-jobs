@@ -88,6 +88,7 @@ docker compose -f docker-compose.vuln.yml up --build
 - Runs both Workers under `wrangler dev`, which emulates D1, R2, Queues and rate limiters, with seeded demo data.
 - Deliberately weak: `NODE_ENV=development` (OTP codes, verification tokens and raw error messages in responses, no `Secure` cookie flag) and the JWT secrets are all `secret`.
 - Reset the data: `docker compose -f docker-compose.vuln.yml up --force-recreate`
+- To test from other machines, put `LAB_HOST=<this machine's LAN IP>` in a `.env` file at the repo root and rebuild. Then browse to `http://<LAN IP>:3000` from every machine, this one included: the API accepts only that one origin.
 
 ## Deploying
 

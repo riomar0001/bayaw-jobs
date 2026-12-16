@@ -2,16 +2,24 @@
 # Ports are published on every interface: anyone who can reach this machine can attack it.
 # Start:  docker compose -f docker-compose.vuln.yml up --build
 # Reset:  docker compose -f docker-compose.vuln.yml up --force-recreate
+# LAB_HOST (default localhost) is the address testers browse to, e.g. this machine's LAN IP.
+# Set it in a .env file next to this file; changing it needs --build (the frontend bakes it in).
 name: bayaw-jobs-vuln
 
 services:
   api:
     build: ./server
+    environment:
+      LAB_HOST: ${LAB_HOST:-localhost}
     ports:
       - "8787:8787"
 
   web:
-    build: ./client
+    build:
+      context: ./client
+      args:
+        NEXT_PUBLIC_API_URL: http://${LAB_HOST:-localhost}:8787/api
+        NEXT_PUBLIC_SITE_URL: http://${LAB_HOST:-localhost}:3000
     depends_on:
       - api
     ports:
